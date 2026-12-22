@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LAST STAND — Industrial Arena Survival</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="damage-vignette"></div>
+
+      <div id="crosshair" class="hidden">
+        <span class="ch-line ch-top"></span>
+        <span class="ch-line ch-bottom"></span>
+        <span class="ch-line ch-left"></span>
+        <span class="ch-line ch-right"></span>
+        <span class="ch-dot"></span>
+      </div>
+
+      <!-- Playing HUD -->
+      <div id="hud-layer" class="hidden">
+        <div id="hud-top">
+          <div class="hud-stat">
+            <span class="hud-label">WAVE</span>
+            <span id="wave-text" class="hud-stat-value">1</span>
+          </div>
+          <div class="hud-stat hud-stat-alert">
+            <span class="hud-label">ENEMIES</span>
+            <span id="enemy-count-text" class="hud-stat-value">5</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="score-text" class="hud-stat-value">0</span>
+          </div>
+        </div>
+
+        <div id="wave-banner" class="hidden">WAVE 1</div>
+        <div id="toast" class="hidden"></div>
+
+        <div id="hud-bottom-left" class="hud-panel">
+          <div class="hud-label">HEALTH</div>
+          <div class="health-bar-track">
+            <div id="health-bar-fill" class="health-bar-fill"></div>
+          </div>
+          <div id="health-text" class="hud-value">100 / 100</div>
+        </div>
+
+        <div id="hud-bottom-right" class="hud-panel">
+          <div class="hud-label">AMMO</div>
+          <div id="ammo-text" class="hud-ammo">24 <span>/ 24</span></div>
+          <div id="reload-hint" class="reload-hint">R TO RELOAD</div>
+        </div>
+
+        <div id="controls-hint">
+          <strong>WASD</strong> Move &middot; <strong>LMB</strong> Shoot &middot; <strong>R</strong> Reload &middot; <strong>Shift</strong> Sprint &middot; <strong>Space</strong> Jump &middot; <strong>ESC</strong> Pause
+        </div>
+      </div>
+
+      <!-- Main Menu -->
+      <div id="menu-overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="eyebrow">INDUSTRIAL ARENA SURVIVAL</div>
+          <h1 class="game-title">LAST <span>STAND</span></h1>
+          <p class="overlay-sub">
+            Survive relentless waves of Runners, Hunters, and Brutes inside the abandoned facility.
+          </p>
+          <button id="btn-start" class="btn-primary">START GAME</button>
+        </div>
+      </div>
+
+      <!-- Pause Menu -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="eyebrow">GAME PAUSED</div>
+          <h2 class="overlay-title">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn-primary">RESUME</button>
+            <button id="btn-restart-pause" class="btn-secondary">RESTART</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upgrade Selection -->
+      <div id="upgrade-overlay" class="overlay hidden">
+        <div class="overlay-card overlay-wide">
+          <div class="eyebrow">WAVE CLEARED</div>
+          <h2 class="overlay-title">SELECT UPGRADE</h2>
+          <div id="upgrade-options" class="upgrade-grid"></div>
+        </div>
+      </div>
+
+      <!-- Game Over -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="eyebrow">FACILITY OVERRUN</div>
+          <h2 class="overlay-title gameover-title">GAME OVER</h2>
+          <div class="gameover-stats">
+            <div><span class="hud-label">WAVE</span><strong id="go-wave">1</strong></div>
+            <div><span class="hud-label">SCORE</span><strong id="go-score">0</strong></div>
+          </div>
+          <button id="btn-restart" class="btn-primary">RESTART</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
