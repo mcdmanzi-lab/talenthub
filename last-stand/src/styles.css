@@ -63,6 +63,14 @@ body,
   opacity: 0.35;
 }
 
+#crosshair.hit .ch-line {
+  background: var(--accent-red);
+}
+
+#crosshair.hit .ch-dot {
+  background: #fff;
+}
+
 .ch-line {
   position: absolute;
   background: rgba(236, 239, 242, 0.92);

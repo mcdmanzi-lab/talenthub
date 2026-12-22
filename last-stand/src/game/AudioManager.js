@@ -98,4 +98,25 @@ export class AudioManager {
     this._playTone(220, 110, 0.35, 'sawtooth', 0.14);
     setTimeout(() => this._playTone(140, 55, 0.45, 'sawtooth', 0.14), 220);
   }
+
+  playEnemyAttack() {
+    this._playTone(110, 55, 0.16, 'square', 0.08);
+  }
+
+  startAmbience() {
+    if (!this.enabled || !this.ctx || this._ambienceNode) return;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 46;
+    filter.type = 'lowpass';
+    filter.frequency.value = 120;
+    gain.gain.value = 0.035;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    this._ambienceNode = osc;
+  }
 }

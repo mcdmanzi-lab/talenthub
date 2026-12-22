@@ -65,6 +65,7 @@ const audio = new AudioManager();
 let gameState = STATE.MENU;
 let score = 0;
 let crosshairKickTimer = 0;
+let hitmarkerTimer = 0;
 let waveBannerTimer = 0;
 let toastTimer = 0;
 let lastHealth = player.health;
@@ -113,6 +114,7 @@ function safeRequestPointerLock() {
 
 function startGame() {
   audio.unlock();
+  audio.startAmbience();
   score = 0;
   player.maxHealth = 100;
   player.walkSpeed = 7.2;
@@ -221,6 +223,7 @@ function animate() {
       crosshairKickTimer = 0.08;
       if (shot.hitEnemy) {
         audio.playHit();
+        hitmarkerTimer = 0.1;
         if (!shot.hitEnemy.isAlive) {
           audio.playEnemyDeath();
           score += shot.hitEnemy.scoreValue;
@@ -282,6 +285,12 @@ function animate() {
       crosshairEl.classList.add('firing');
     } else {
       crosshairEl.classList.remove('firing');
+    }
+    if (hitmarkerTimer > 0) {
+      hitmarkerTimer -= dt;
+      crosshairEl.classList.add('hit');
+    } else {
+      crosshairEl.classList.remove('hit');
     }
     crosshairEl.classList.toggle('reloading', weapon.isReloading);
 
