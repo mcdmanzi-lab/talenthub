@@ -48,78 +48,159 @@ export class Player {
     this.mesh = new THREE.Group();
 
     const suitMat = new THREE.MeshStandardMaterial({
-      color: 0x2f353d,
-      roughness: 0.72,
-      metalness: 0.18
+      color: 0x262c34,
+      roughness: 0.78,
+      metalness: 0.2
     });
     const armorMat = new THREE.MeshStandardMaterial({
-      color: 0x1c2026,
-      roughness: 0.5,
-      metalness: 0.55
+      color: 0x161a20,
+      roughness: 0.42,
+      metalness: 0.65
+    });
+    const gearMat = new THREE.MeshStandardMaterial({
+      color: 0x3b424c,
+      roughness: 0.6,
+      metalness: 0.45
     });
     const accentMat = new THREE.MeshStandardMaterial({
       color: 0xe87a2e,
-      roughness: 0.4,
-      metalness: 0.3,
-      emissive: 0x5c2908,
-      emissiveIntensity: 0.5
+      roughness: 0.25,
+      metalness: 0.4,
+      emissive: 0xe87a2e,
+      emissiveIntensity: 0.9
     });
     const skinMat = new THREE.MeshStandardMaterial({
-      color: 0x9aa3ad,
-      roughness: 0.65,
-      metalness: 0.25
+      color: 0x8f99a3,
+      roughness: 0.55,
+      metalness: 0.35
     });
 
-    // Legs
-    const legGeo = new THREE.BoxGeometry(0.24, 0.72, 0.24);
-    this.leftLeg = new THREE.Mesh(legGeo, suitMat);
-    this.leftLeg.position.set(-0.16, 0.36, 0);
-    this.leftLeg.castShadow = true;
+    // Legs (hip pivots for natural swing)
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.17, 0.78, 0);
+    const thighGeo = new THREE.CylinderGeometry(0.11, 0.095, 0.38, 10);
+    const shinGeo = new THREE.CylinderGeometry(0.09, 0.075, 0.36, 10);
+    const kneeGeo = new THREE.SphereGeometry(0.095, 10, 8);
+    const bootGeo = new THREE.BoxGeometry(0.18, 0.14, 0.3);
+
+    const buildLeg = (group) => {
+      const thigh = new THREE.Mesh(thighGeo, suitMat);
+      thigh.position.y = -0.19;
+      thigh.castShadow = true;
+      group.add(thigh);
+      const knee = new THREE.Mesh(kneeGeo, armorMat);
+      knee.position.set(0, -0.38, -0.02);
+      group.add(knee);
+      const shin = new THREE.Mesh(shinGeo, gearMat);
+      shin.position.y = -0.56;
+      shin.castShadow = true;
+      group.add(shin);
+      const boot = new THREE.Mesh(bootGeo, armorMat);
+      boot.position.set(0, -0.71, -0.04);
+      boot.castShadow = true;
+      group.add(boot);
+    };
+    buildLeg(this.leftLeg);
     this.mesh.add(this.leftLeg);
 
-    this.rightLeg = new THREE.Mesh(legGeo, suitMat);
-    this.rightLeg.position.set(0.16, 0.36, 0);
-    this.rightLeg.castShadow = true;
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.17, 0.78, 0);
+    buildLeg(this.rightLeg);
     this.mesh.add(this.rightLeg);
 
-    // Torso
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.34), suitMat);
-    torso.position.set(0, 1.06, 0);
+    // Waist / tactical belt & pouches
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.25, 0.2, 12), armorMat);
+    pelvis.position.set(0, 0.82, 0);
+    pelvis.castShadow = true;
+    this.mesh.add(pelvis);
+
+    const pouchGeo = new THREE.BoxGeometry(0.12, 0.14, 0.1);
+    const pouchL = new THREE.Mesh(pouchGeo, gearMat);
+    pouchL.position.set(-0.26, 0.84, 0);
+    this.mesh.add(pouchL);
+    const pouchR = new THREE.Mesh(pouchGeo, gearMat);
+    pouchR.position.set(0.26, 0.84, 0);
+    this.mesh.add(pouchR);
+
+    // Torso & armored chest rig
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.56, 12), suitMat);
+    torso.position.set(0, 1.18, 0);
     torso.castShadow = true;
     this.mesh.add(torso);
 
-    // Tactical chest vest
-    const vest = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.48, 0.38), armorMat);
-    vest.position.set(0, 1.1, 0);
-    vest.castShadow = true;
-    this.mesh.add(vest);
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 0.34), armorMat);
+    chestPlate.position.set(0, 1.22, -0.04);
+    chestPlate.castShadow = true;
+    this.mesh.add(chestPlate);
 
-    // Orange shoulder strip / back beacon
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.08), accentMat);
-    beacon.position.set(0, 1.24, 0.21);
+    // Shoulder pauldrons
+    const pauldronGeo = new THREE.SphereGeometry(0.15, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65);
+    const pauldronL = new THREE.Mesh(pauldronGeo, armorMat);
+    pauldronL.position.set(-0.37, 1.37, 0);
+    pauldronL.rotation.z = 0.4;
+    this.mesh.add(pauldronL);
+    const pauldronR = new THREE.Mesh(pauldronGeo, armorMat);
+    pauldronR.position.set(0.37, 1.37, 0);
+    pauldronR.rotation.z = -0.4;
+    this.mesh.add(pauldronR);
+
+    // Backpack with orange status beacon
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.2), gearMat);
+    pack.position.set(0, 1.22, 0.22);
+    pack.castShadow = true;
+    this.mesh.add(pack);
+    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.05), accentMat);
+    beacon.position.set(0, 1.34, 0.33);
     this.mesh.add(beacon);
 
-    // Head & helmet
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), skinMat);
-    head.position.set(0, 1.62, 0);
+    // Neck & sculpted helmet
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), armorMat);
+    neck.position.set(0, 1.5, 0);
+    this.mesh.add(neck);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), skinMat);
+    head.position.set(0, 1.66, 0);
     head.castShadow = true;
     this.mesh.add(head);
 
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.08), accentMat);
-    visor.position.set(0, 1.64, -0.18);
+    const helmet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      armorMat
+    );
+    helmet.position.set(0, 1.67, 0.01);
+    helmet.castShadow = true;
+    this.mesh.add(helmet);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.085, 0.1), accentMat);
+    visor.position.set(0, 1.66, -0.17);
     this.mesh.add(visor);
 
-    // Arms
-    const armGeo = new THREE.BoxGeometry(0.18, 0.56, 0.18);
-    this.leftArm = new THREE.Mesh(armGeo, suitMat);
-    this.leftArm.position.set(-0.42, 1.08, 0);
-    this.leftArm.castShadow = true;
+    // Arms (shoulder pivots)
+    const armUpperGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.32, 8);
+    const armLowerGeo = new THREE.CylinderGeometry(0.068, 0.06, 0.28, 8);
+
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.39, 1.36, 0);
+    const lUpper = new THREE.Mesh(armUpperGeo, suitMat);
+    lUpper.position.y = -0.16;
+    lUpper.castShadow = true;
+    this.leftArm.add(lUpper);
+    const lLower = new THREE.Mesh(armLowerGeo, armorMat);
+    lLower.position.set(0, -0.4, -0.06);
+    lLower.rotation.x = 0.35;
+    this.leftArm.add(lLower);
     this.mesh.add(this.leftArm);
 
-    this.rightArm = new THREE.Mesh(armGeo, suitMat);
-    this.rightArm.position.set(0.42, 1.08, -0.16);
-    this.rightArm.rotation.x = Math.PI * 0.42;
-    this.rightArm.castShadow = true;
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.39, 1.36, -0.04);
+    this.rightArm.rotation.x = Math.PI * 0.38;
+    const rUpper = new THREE.Mesh(armUpperGeo, suitMat);
+    rUpper.position.y = -0.16;
+    rUpper.castShadow = true;
+    this.rightArm.add(rUpper);
+    const rLower = new THREE.Mesh(armLowerGeo, armorMat);
+    rLower.position.y = -0.4;
+    this.rightArm.add(rLower);
     this.mesh.add(this.rightArm);
 
     this.mesh.position.copy(this.position);

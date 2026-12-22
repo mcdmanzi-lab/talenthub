@@ -135,84 +135,197 @@ export class Enemy {
 
     this.bodyMat = new THREE.MeshStandardMaterial({
       color: cfg.color,
-      roughness: 0.6,
-      metalness: 0.35
+      roughness: 0.52,
+      metalness: 0.42
+    });
+    const darkArmorMat = new THREE.MeshStandardMaterial({
+      color: 0x181b20,
+      roughness: 0.45,
+      metalness: 0.68
     });
     const accentMat = new THREE.MeshStandardMaterial({
       color: cfg.accent,
       emissive: cfg.accent,
-      emissiveIntensity: 0.75,
-      roughness: 0.35
+      emissiveIntensity: 1.0,
+      roughness: 0.25
     });
 
     if (this.typeKey === 'brute') {
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.3, 0.88), this.bodyMat);
-      torso.position.y = 1.45;
+      // Heavy juggernaut silhouette
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.52, 1.12, 12), this.bodyMat);
+      torso.position.y = 1.48;
       torso.castShadow = true;
       this.mesh.add(torso);
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.58), this.bodyMat);
-      head.position.set(0, 2.25, -0.05);
+      const chestArmor = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.78, 0.68), darkArmorMat);
+      chestArmor.position.set(0, 1.56, -0.1);
+      chestArmor.castShadow = true;
+      this.mesh.add(chestArmor);
+
+      // Glowing core vent
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 12), accentMat);
+      core.rotation.x = Math.PI / 2;
+      core.position.set(0, 1.58, -0.45);
+      this.mesh.add(core);
+
+      // Massive domed shoulder pauldrons
+      const pauldronGeo = new THREE.SphereGeometry(0.38, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.65);
+      const pL = new THREE.Mesh(pauldronGeo, darkArmorMat);
+      pL.position.set(-0.74, 1.88, 0);
+      pL.rotation.z = 0.35;
+      pL.castShadow = true;
+      this.mesh.add(pL);
+      const pR = new THREE.Mesh(pauldronGeo, darkArmorMat);
+      pR.position.set(0.74, 1.88, 0);
+      pR.rotation.z = -0.35;
+      pR.castShadow = true;
+      this.mesh.add(pR);
+
+      // Heavy arms
+      const armGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.92, 10);
+      const armL = new THREE.Mesh(armGeo, this.bodyMat);
+      armL.position.set(-0.78, 1.32, -0.12);
+      armL.rotation.x = 0.25;
+      armL.castShadow = true;
+      this.mesh.add(armL);
+      const armR = new THREE.Mesh(armGeo, this.bodyMat);
+      armR.position.set(0.78, 1.32, -0.12);
+      armR.rotation.x = 0.25;
+      armR.castShadow = true;
+      this.mesh.add(armR);
+
+      // Armored helmet & slit visor
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), darkArmorMat);
+      head.position.set(0, 2.22, -0.06);
       head.castShadow = true;
       this.mesh.add(head);
-
-      const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.08), accentMat);
-      eyes.position.set(0, 2.28, -0.34);
+      const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.1), accentMat);
+      eyes.position.set(0, 2.22, -0.34);
       this.mesh.add(eyes);
 
-      const legGeo = new THREE.BoxGeometry(0.44, 0.85, 0.44);
-      this.leftLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.leftLeg.position.set(-0.34, 0.425, 0);
-      this.mesh.add(this.leftLeg);
-      this.rightLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.rightLeg.position.set(0.34, 0.425, 0);
-      this.mesh.add(this.rightLeg);
+      // Hip-pivoted thick legs
+      const makeBruteLeg = (x) => {
+        const g = new THREE.Group();
+        g.position.set(x, 0.9, 0);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.78, 10), this.bodyMat);
+        leg.position.y = -0.39;
+        leg.castShadow = true;
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.52), darkArmorMat);
+        boot.position.set(0, -0.8, -0.06);
+        g.add(boot);
+        return g;
+      };
+      this.leftLeg = makeBruteLeg(-0.34);
+      this.rightLeg = makeBruteLeg(0.34);
+      this.mesh.add(this.leftLeg, this.rightLeg);
     } else if (this.typeKey === 'hunter') {
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.82, 0.42), this.bodyMat);
-      torso.position.y = 1.1;
+      // Tactical sniper / marksman unit
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.68, 10), this.bodyMat);
+      torso.position.y = 1.18;
       torso.castShadow = true;
       this.mesh.add(torso);
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), this.bodyMat);
+      const rig = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.36), darkArmorMat);
+      rig.position.set(0, 1.24, -0.02);
+      this.mesh.add(rig);
+
+      // Shoulder antennae
+      const antGeo = new THREE.CylinderGeometry(0.018, 0.025, 0.5, 6);
+      const antL = new THREE.Mesh(antGeo, darkArmorMat);
+      antL.position.set(-0.26, 1.72, 0.14);
+      this.mesh.add(antL);
+      const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), accentMat);
+      antTip.position.set(-0.26, 1.98, 0.14);
+      this.mesh.add(antTip);
+
+      // Sculpted helmet with glowing optic lens
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), darkArmorMat);
       head.position.set(0, 1.72, 0);
       head.castShadow = true;
       this.mesh.add(head);
+      const optic = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.1, 10), accentMat);
+      optic.rotation.x = Math.PI / 2;
+      optic.position.set(0, 1.72, -0.2);
+      this.mesh.add(optic);
 
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.08), accentMat);
-      visor.position.set(0, 1.74, -0.2);
-      this.mesh.add(visor);
+      // Energy rifle pointed forward
+      const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.92), darkArmorMat);
+      rifle.position.set(0.34, 1.22, -0.45);
+      rifle.castShadow = true;
+      this.mesh.add(rifle);
+      const barrelGlow = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.35), accentMat);
+      barrelGlow.position.set(0.34, 1.24, -0.78);
+      this.mesh.add(barrelGlow);
 
-      const legGeo = new THREE.BoxGeometry(0.22, 0.72, 0.22);
-      this.leftLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.leftLeg.position.set(-0.17, 0.36, 0);
-      this.mesh.add(this.leftLeg);
-      this.rightLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.rightLeg.position.set(0.17, 0.36, 0);
-      this.mesh.add(this.rightLeg);
+      const makeHunterLeg = (x) => {
+        const g = new THREE.Group();
+        g.position.set(x, 0.82, 0);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.075, 0.72, 8), this.bodyMat);
+        leg.position.y = -0.36;
+        leg.castShadow = true;
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), darkArmorMat);
+        boot.position.set(0, -0.75, -0.04);
+        g.add(boot);
+        return g;
+      };
+      this.leftLeg = makeHunterLeg(-0.18);
+      this.rightLeg = makeHunterLeg(0.18);
+      this.mesh.add(this.leftLeg, this.rightLeg);
     } else {
-      // Runner
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.34), this.bodyMat);
-      torso.position.y = 0.96;
-      torso.rotation.x = 0.18;
+      // Runner: sleek hunched stalker silhouette
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.64, 10), this.bodyMat);
+      torso.position.set(0, 1.0, -0.05);
+      torso.rotation.x = 0.28;
       torso.castShadow = true;
       this.mesh.add(torso);
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.34), this.bodyMat);
-      head.position.set(0, 1.46, -0.1);
+      // Spine blades
+      const bladeGeo = new THREE.ConeGeometry(0.055, 0.22, 4);
+      for (let i = 0; i < 3; i++) {
+        const blade = new THREE.Mesh(bladeGeo, darkArmorMat);
+        blade.position.set(0, 1.18 - i * 0.16, 0.14 + i * 0.05);
+        blade.rotation.x = 0.9;
+        this.mesh.add(blade);
+      }
+
+      // Angular stalker head
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.36, 8), darkArmorMat);
+      head.rotation.x = -Math.PI * 0.42;
+      head.position.set(0, 1.44, -0.2);
       head.castShadow = true;
       this.mesh.add(head);
 
-      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.06), accentMat);
-      eye.position.set(0, 1.48, -0.28);
-      this.mesh.add(eye);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), accentMat);
+      eyeL.position.set(-0.08, 1.45, -0.31);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.08;
+      this.mesh.add(eyeL, eyeR);
 
-      const legGeo = new THREE.BoxGeometry(0.2, 0.64, 0.2);
-      this.leftLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.leftLeg.position.set(-0.15, 0.32, 0);
-      this.mesh.add(this.leftLeg);
-      this.rightLeg = new THREE.Mesh(legGeo, this.bodyMat);
-      this.rightLeg.position.set(0.15, 0.32, 0);
-      this.mesh.add(this.rightLeg);
+      // Clawed arms reaching forward
+      const armGeo = new THREE.CylinderGeometry(0.055, 0.04, 0.56, 8);
+      const armL = new THREE.Mesh(armGeo, this.bodyMat);
+      armL.position.set(-0.3, 1.02, -0.22);
+      armL.rotation.x = 0.95;
+      this.mesh.add(armL);
+      const armR = new THREE.Mesh(armGeo, this.bodyMat);
+      armR.position.set(0.3, 1.02, -0.22);
+      armR.rotation.x = 0.95;
+      this.mesh.add(armR);
+
+      const makeRunnerLeg = (x) => {
+        const g = new THREE.Group();
+        g.position.set(x, 0.72, 0);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.68, 8), this.bodyMat);
+        leg.position.y = -0.34;
+        leg.castShadow = true;
+        g.add(leg);
+        return g;
+      };
+      this.leftLeg = makeRunnerLeg(-0.15);
+      this.rightLeg = makeRunnerLeg(0.15);
+      this.mesh.add(this.leftLeg, this.rightLeg);
     }
 
     // Floating health bar (shown when damaged)
