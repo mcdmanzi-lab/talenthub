@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECLIPSE: The Last Ascension</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="damage-vignette"></div>
+
+      <!-- Playing HUD -->
+      <div id="hud" class="hidden">
+        <div id="region-banner">
+          <div class="region-eyebrow">ERYNDOR &middot; CHAPTER I</div>
+          <div class="region-name">ASHENVALE</div>
+        </div>
+
+        <div id="player-vitals">
+          <div class="vital-row">
+            <span class="vital-label">HP</span>
+            <div class="bar-track bar-hp"><div id="hp-fill" class="bar-fill"></div></div>
+            <span id="hp-val" class="vital-val">120</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">STM</span>
+            <div class="bar-track bar-stm"><div id="stm-fill" class="bar-fill"></div></div>
+            <span id="stm-val" class="vital-val">100</span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">VOID</span>
+            <div class="bar-track bar-void"><div id="void-fill" class="bar-fill"></div></div>
+            <span id="void-val" class="vital-val">40</span>
+          </div>
+        </div>
+
+        <div id="weapon-card">
+          <div class="weapon-eyebrow">EQUIPPED</div>
+          <div class="weapon-name">VESPER</div>
+          <div id="combo-indicator" class="combo-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div id="action-banner" class="hidden"></div>
+
+        <div id="controls-bar">
+          <strong>WASD</strong> Move &middot;
+          <strong>LMB</strong> Sword Combo &middot;
+          <strong>RMB / E</strong> Eclipse Strike &middot;
+          <strong>Space</strong> Void Dodge &middot;
+          <strong>Shift</strong> Sprint &middot;
+          <strong>ESC</strong> Pause
+        </div>
+      </div>
+
+      <!-- Main Menu -->
+      <div id="menu-overlay" class="overlay">
+        <div class="menu-content">
+          <div class="eyebrow">A DARK FANTASY ACTION RPG</div>
+          <h1 class="title">ECLIPSE</h1>
+          <div class="subtitle">THE LAST ASCENSION</div>
+          <p class="lore-line">
+            The Firstborn fell. The moon turned black. Wake, Kaelen Voss — Ashenvale awaits.
+          </p>
+          <button id="btn-play" class="btn-gold">ENTER ASHENVALE</button>
+          <div class="milestone-tag">MILESTONE 1 &middot; PLAYABLE OPENING</div>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="menu-content menu-compact">
+          <h2 class="overlay-heading">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn-gold">RESUME</button>
+            <button id="btn-restart-pause" class="btn-ghost">RESTART</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Death -->
+      <div id="end-overlay" class="overlay hidden">
+        <div class="menu-content menu-compact">
+          <div id="end-eyebrow" class="eyebrow">FALLEN IN ASHENVALE</div>
+          <h2 id="end-heading" class="overlay-heading">YOU DIED</h2>
+          <p id="end-sub" class="lore-line"></p>
+          <button id="btn-restart" class="btn-gold">RISE AGAIN</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
